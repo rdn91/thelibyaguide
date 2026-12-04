@@ -1,18 +1,14 @@
 'use client';
 
-import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, CalendarDays, MapPin, Route as RouteIcon } from 'lucide-react';
+import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { useSite } from '@/components/layout/Providers';
-import { Badge } from '@/components/ui/Badge';
 import { SearchInput } from '@/components/ui/Input';
-import { Modal } from '@/components/ui/Modal';
-import { SightImage } from '@/components/ui/SightImage';
 import SightCard from './SightCard';
 import type { Access, Category, Region, Sight } from '@/lib/types';
-import { ACCESS_LABELS, CATEGORY_LABELS, REGION_LABELS, cn, formatCoords } from '@/lib/utils';
+import { ACCESS_LABELS, CATEGORY_LABELS, REGION_LABELS, cn } from '@/lib/utils';
 
 type Filters = { region: Region | 'all'; category: Category | 'all'; access: Access | 'all' };
 
@@ -31,7 +27,7 @@ export function Chips<T extends string>({
 }) {
   return (
     <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-semibold text-muted">{label}</legend>
+      <legend className="mb-2 text-xs font-semibold text-muted">{label}</legend>
       <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
         {[{ id: 'all' as const, label: allLabel, count: -1 }, ...options].map((o) => {
           const active = value === o.id;
@@ -43,13 +39,13 @@ export function Chips<T extends string>({
               onClick={() => onChange(o.id as T | 'all')}
               disabled={o.count === 0}
               className={cn(
-                'min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors active:scale-[0.97]',
-                active ? 'border-sea bg-sea text-inverse' : 'border-line bg-white text-ink hover:border-line-strong',
-                o.count === 0 && 'opacity-40',
+                'min-h-9 shrink-0 cursor-pointer rounded-full border px-3.5 text-sm font-medium transition-colors active:scale-[0.97]',
+                active ? 'border-sea bg-sea text-white' : 'border-line bg-white text-ink hover:border-ink/40',
+                o.count === 0 && 'cursor-not-allowed opacity-40',
               )}
             >
               {o.label}
-              {o.count >= 0 && <span className={cn('ms-1.5 tabular-nums', active ? 'text-inverse/70' : 'text-muted')}>{o.count}</span>}
+              {o.count >= 0 && <span className={cn('ms-1.5 tabular-nums', active ? 'text-white/75' : 'text-muted')}>{o.count}</span>}
             </button>
           );
         })}
@@ -65,9 +61,8 @@ export default function DestinationFilterGrid({ sights }: { sights: Sight[] }) {
   const params = useSearchParams();
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
-  const [open, setOpen] = useState<Sight | null>(null);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // Unknown values (?region=foo) fall back to 'all' instead of emptying the grid.
   const pick = <T extends string>(key: keyof Filters, labels: Record<T, unknown>): T | 'all' => {
     const v = params.get(key);
     return v && Object.hasOwn(labels, v) ? (v as T) : 'all';
@@ -90,33 +85,62 @@ export default function DestinationFilterGrid({ sights }: { sights: Sight[] }) {
     (f.region === 'all' || s.region === f.region) &&
     (f.category === 'all' || s.category === f.category) &&
     (f.access === 'all' || s.access === f.access) &&
-    (!q || `${s.nameEn} ${s.nameAr} ${s.city} ${s.era ?? ''}`.toLowerCase().includes(q));
+    (!q || `${s.nameEn} ${s.nameAr} ${s.city} ${s.cityAr} ${s.era ?? ''}`.toLowerCase().includes(q));
 
   const q = deferredQuery.trim().toLowerCase();
   const results = useMemo(() => sights.filter((s) => matches(s, filters, q)), [sights, filters.region, filters.category, filters.access, q]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Facet counts reflect the other active filters, so users never pick into an empty grid.
   const count = (key: keyof Filters, id: string) =>
     sights.filter((s) => matches(s, { ...filters, [key]: id } as Filters, q)).length;
 
-  const anyActive = filters.region !== 'all' || filters.category !== 'all' || filters.access !== 'all' || !!q;
+  const activeFilterCount =
+    (filters.region !== 'all' ? 1 : 0) + (filters.category !== 'all' ? 1 : 0) + (filters.access !== 'all' ? 1 : 0);
+  const anyActive = activeFilterCount > 0 || !!q;
 
   return (
     <div>
-      <div className="sticky top-16 z-30 -mx-4 border-b border-line bg-ground/90 px-4 py-4 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
-          <SearchInput
-            aria-label={t.filters.search}
-            placeholder={t.filters.search}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          <p className="self-center text-sm text-muted lg:text-end" aria-live="polite">
+      {/* Compact search + collapsible mobile filters so mobile visitors see destination cards immediately */}
+      <div className="-mx-4 border-y border-line bg-ground/95 px-4 py-3.5 backdrop-blur-md sm:-mx-6 sm:px-6 lg:sticky lg:top-16 lg:z-30 lg:-mx-8 lg:border-t-0 lg:px-8 lg:py-4">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-2 lg:w-[22rem]">
+            <SearchInput
+              aria-label={t.filters.search}
+              placeholder={t.filters.search}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="flex-1"
+            />
+            <button
+              type="button"
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              aria-expanded={mobileFiltersOpen}
+              className={cn(
+                'inline-flex h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm font-semibold transition-colors lg:hidden',
+                mobileFiltersOpen || activeFilterCount > 0
+                  ? 'border-sea bg-sea text-white'
+                  : 'border-line-strong bg-white text-ink',
+              )}
+            >
+              <SlidersHorizontal className="size-4" aria-hidden />
+              <span>{t.filters.toggleFilters}</span>
+              {activeFilterCount > 0 && (
+                <span className="inline-flex size-5 items-center justify-center rounded-full bg-white text-xs font-bold text-sea">
+                  {activeFilterCount}
+                </span>
+              )}
+              <ChevronDown
+                className={cn('size-4 transition-transform', mobileFiltersOpen && 'rotate-180')}
+                aria-hidden
+              />
+            </button>
+          </div>
+
+          <p className="text-sm text-muted lg:text-end" aria-live="polite">
             <span className="font-semibold tabular-nums text-ink">{results.length}</span> {t.filters.results}
             {anyActive && (
               <button
                 type="button"
-                className="ms-3 font-semibold text-sea underline-offset-2 hover:underline"
+                className="ms-3 cursor-pointer font-semibold text-sea underline-offset-2 hover:underline"
                 onClick={() => {
                   setQuery('');
                   router.replace(pathname, { scroll: false });
@@ -127,7 +151,8 @@ export default function DestinationFilterGrid({ sights }: { sights: Sight[] }) {
             )}
           </p>
         </div>
-        <div className="mt-4 grid gap-4 lg:grid-cols-[1.4fr_1.6fr_1fr]">
+
+        <div className={cn('mt-4 grid gap-4 lg:grid-cols-[1.4fr_1.6fr_1fr]', !mobileFiltersOpen && 'hidden lg:grid')}>
           <Chips
             label={t.filters.region}
             value={filters.region}
@@ -153,77 +178,25 @@ export default function DestinationFilterGrid({ sights }: { sights: Sight[] }) {
       </div>
 
       {results.length === 0 ? (
-        <p className="py-24 text-center text-muted">{t.filters.empty}</p>
+        <p className="py-20 text-center text-muted">{t.filters.empty}</p>
       ) : (
-        <motion.ul layout className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <motion.ul layout className="mt-6 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
           <AnimatePresence initial={false} mode="popLayout">
-            {results.map((s) => (
+            {results.map((s, i) => (
               <motion.li
                 key={s.slug}
                 layout
-                initial={{ opacity: 0, scale: 0.97 }}
+                initial={{ opacity: 0, scale: 0.98 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.97 }}
-                transition={{ duration: 0.25 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.2 }}
               >
-                <SightCard sight={s} onOpen={setOpen} />
+                <SightCard sight={s} preload={i < 2} />
               </motion.li>
             ))}
           </AnimatePresence>
         </motion.ul>
       )}
-
-      <Modal open={!!open} onClose={() => setOpen(null)} title={open?.nameEn ?? ''}>
-        {open && (
-          <div className="grid max-h-[calc(100dvh-2rem)] overflow-y-auto md:grid-cols-2">
-            <SightImage
-              image={open.image}
-              alt={open.nameEn}
-              sizes="(min-width:768px) 512px, 100vw"
-              className="aspect-[4/3] md:aspect-auto md:min-h-[32rem]"
-            />
-            <div className="flex flex-col p-6 sm:p-8">
-              <div className="flex flex-wrap gap-1.5">
-                {open.unesco && <Badge tone="ochre">UNESCO World Heritage</Badge>}
-                <Badge tone={open.access === 'expedition' ? 'permit' : 'open'} dot>
-                  {ACCESS_LABELS[open.access][lang]}
-                </Badge>
-              </div>
-              <h2 className="mt-4 font-display text-3xl leading-tight">{lang === 'ar' ? open.nameAr : open.nameEn}</h2>
-              {open.era && <p className="mt-1 text-sm text-ochre-ink">{open.era}</p>}
-              <p className="mt-4 leading-relaxed text-ink/85">{lang === 'ar' ? open.summaryAr : open.summaryEn}</p>
-              <dl className="mt-6 space-y-3 text-sm">
-                <div className="flex gap-3">
-                  <dt>
-                    <MapPin className="size-4 text-muted" aria-label="Coordinates" />
-                  </dt>
-                  <dd className="font-mono text-xs">{formatCoords(open.coordinates)}</dd>
-                </div>
-                <div className="flex gap-3">
-                  <dt>
-                    <CalendarDays className="size-4 text-muted" aria-label="Best season" />
-                  </dt>
-                  <dd>{lang === 'ar' ? open.bestSeasonAr : open.bestSeasonEn}</dd>
-                </div>
-                {open.distanceEn && (
-                  <div className="flex gap-3">
-                    <dt>
-                      <RouteIcon className="size-4 text-muted" aria-label="Distance" />
-                    </dt>
-                    <dd>{lang === 'ar' ? open.distanceAr : open.distanceEn}</dd>
-                  </div>
-                )}
-              </dl>
-              <Link
-                href={`/destinations/${open.slug}`}
-                className="mt-8 inline-flex items-center gap-2 self-start rounded-full bg-sea px-5 py-2.5 text-sm font-semibold text-inverse hover:bg-[#0c3354]"
-              >
-                Read the full guide <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
-              </Link>
-            </div>
-          </div>
-        )}
-      </Modal>
     </div>
   );
 }

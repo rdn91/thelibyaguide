@@ -37,7 +37,25 @@ export interface Sight {
   distanceAr: string | null;
   unesco: boolean;
   wikipedia: string | null;
+  wikipediaTitle?: string | null;
+  wikipediaExtractEn?: string | null;
   image: ImageCredit | null;
+  gallery?: ImageCredit[];
+}
+
+export type SightTheme = 'limestone' | 'sahara' | 'cedar' | 'mediterranean' | 'adobe';
+
+export interface SightProfile {
+  taglineEn: string;
+  taglineAr: string;
+  theme: SightTheme;
+  quickStats: { label: string; value: string }[];
+  storyEn: string[];
+  itineraryTitle: string;
+  itinerarySteps: { time: string; title: string; detail: string }[];
+  customTipsEn: string[];
+  pairWithSlugs: string[];
+  pairNoteEn: string;
 }
 
 export type StatusLevel = 'operating' | 'check' | 'closed';
@@ -122,11 +140,16 @@ interface Dish {
   nameEn: string;
   nameAr: string;
   originEn: string;
+  originAr?: string;
   category: string;
   descriptionEn: string;
+  descriptionAr?: string;
   loreEn: string;
+  loreAr?: string;
   ingredientsEn: string[];
+  ingredientsAr?: string[];
   eatingProtocolEn: string;
+  eatingProtocolAr?: string;
   spiciness: number;
   image: ImageCredit | null;
 }

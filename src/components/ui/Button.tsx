@@ -2,23 +2,24 @@ import Link from 'next/link';
 import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'inverse';
+type Variant = 'primary' | 'ink' | 'secondary' | 'ghost' | 'inverse';
 type Size = 'md' | 'lg';
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-sea text-inverse hover:bg-[#0c3354] shadow-card',
-  secondary: 'bg-white text-ink border border-line-strong hover:border-ink',
+  primary: 'bg-sea text-white hover:bg-[#0c3354] shadow-sm',
+  ink: 'bg-ink text-white hover:bg-sea shadow-sm',
+  secondary: 'bg-white text-ink border border-ink/25 hover:border-ink hover:bg-ink hover:text-white shadow-xs',
   ghost: 'text-sea hover:bg-sea-soft',
-  inverse: 'bg-inverse text-ink hover:bg-white',
+  inverse: 'bg-white text-ink hover:bg-ground shadow-sm',
 };
 
 const SIZES: Record<Size, string> = {
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-6 text-[15px]',
+  md: 'min-h-11 px-5 text-sm',
+  lg: 'min-h-12 px-6 text-[15px]',
 };
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-[background,border-color,transform] duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-semibold transition-[background,color,border-color,transform] duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50';
 
 interface Common {
   variant?: Variant;

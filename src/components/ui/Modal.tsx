@@ -34,7 +34,7 @@ export function Modal({
       onClick={(e) => e.target === ref.current && onClose()}
       aria-label={title}
       className={cn(
-        'm-auto w-[min(64rem,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-3xl bg-ground p-0 text-ink shadow-lift backdrop:bg-dark/60 backdrop:backdrop-blur-sm',
+        'm-auto w-[min(64rem,calc(100vw-1rem))] max-h-[92dvh] overflow-hidden rounded-2xl bg-ground p-0 text-ink shadow-lift backdrop:bg-dark/65 backdrop:backdrop-blur-xs sm:w-[min(64rem,calc(100vw-2rem))] sm:rounded-3xl',
         className,
       )}
     >
@@ -42,7 +42,7 @@ export function Modal({
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="absolute end-4 top-4 z-10 inline-flex size-10 items-center justify-center rounded-full bg-ground/90 text-ink shadow-card hover:bg-white"
+        className="absolute end-3 top-3 z-20 inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white/95 text-ink shadow-md backdrop-blur hover:bg-white sm:end-4 sm:top-4"
       >
         <X className="size-5" aria-hidden />
       </button>

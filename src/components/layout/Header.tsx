@@ -4,37 +4,34 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Languages, Menu, X } from 'lucide-react';
+import { ArrowRight, Languages, Mail, Menu, X } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 import { useSite } from './Providers';
-import ModeToggle from './ModeToggle';
+import { CONTACT_EMAIL } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
-type NavKey = 'destinations' | 'reality' | 'logistics' | 'taste' | 'local';
+type NavKey = 'destinations' | 'reality' | 'logistics' | 'taste' | 'contact';
 
 const LINKS: { key: NavKey; href: string }[] = [
   { key: 'destinations', href: '/destinations' },
   { key: 'reality', href: '/is-libya-safe' },
   { key: 'logistics', href: '/logistics' },
   { key: 'taste', href: '/taste-culture' },
-  { key: 'local', href: '/local' },
+  { key: 'contact', href: '/contact' },
 ];
-// Locals see the weekend feed first; same links, different order.
-const RESIDENT_LINKS = [...LINKS.filter((l) => l.key === 'local'), ...LINKS.filter((l) => l.key !== 'local')];
 
 export default function Header() {
-  const { t, lang, setLang, mode } = useSite();
+  const { t, lang, setLang } = useSite();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const links = mode === 'resident' ? RESIDENT_LINKS : LINKS;
 
   useEffect(() => {
     if (!open) return;
     document.body.style.overflow = 'hidden';
     const close = () => setOpen(false);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close();
-    // The panel is xl:hidden, so widening past xl must release the scroll lock too.
-    const wide = window.matchMedia('(min-width: 80rem)');
+    const wide = window.matchMedia('(min-width: 64rem)');
     document.addEventListener('keydown', onKey);
     wide.addEventListener('change', close);
     const trigger = menuButton.current;
@@ -46,124 +43,164 @@ export default function Header() {
     };
   }, [open]);
 
-  const langToggle = (
-    <button
-      type="button"
-      onClick={() => setLang(lang === 'en' ? 'ar' : 'en')}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-muted transition-colors hover:bg-card hover:text-ink"
-      lang={lang === 'en' ? 'ar' : 'en'}
-    >
-      <Languages className="size-3.5" aria-hidden />
-      {t.lang}
-    </button>
-  );
+  // Close drawer automatically whenever route changes
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(false);
+  }, [pathname]);
+
+  const toggleLang = () => setLang(lang === 'en' ? 'ar' : 'en');
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/80 bg-ground/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-6 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex shrink-0 items-baseline gap-2" aria-label="The Libya Guide — home">
-          <span className="font-display text-lg font-semibold tracking-tight sm:text-xl">The Libya Guide</span>
-          <span className="hidden font-arabic text-sm text-ochre-ink sm:inline" lang="ar">
-            دليل ليبيا
-          </span>
-        </Link>
-
-        <nav aria-label="Primary" className="ms-auto hidden items-center gap-1 xl:flex">
-          {links.map((l) => {
-            const active = pathname.startsWith(l.href);
-            return (
-              <Link
-                key={l.key}
-                href={l.href}
-                aria-current={active ? 'page' : undefined}
-                className={cn(
-                  'relative whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition-colors',
-                  active ? 'text-sea' : 'text-muted hover:text-ink',
-                )}
-              >
-                {t.nav[l.key]}
-                {active && <span className="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-sea" />}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="ms-auto flex items-center gap-2 xl:ms-0">
-          <span className="hidden xl:contents">{langToggle}</span>
-          <ModeToggle />
-        </div>
-
-        <button
-          ref={menuButton}
-          type="button"
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-card xl:hidden"
-          aria-label="Open menu"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen(true)}
-        >
-          <Menu className="size-5" aria-hidden />
-        </button>
-      </div>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="fixed inset-0 z-[60] xl:hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
+    <>
+      <header className="sticky top-0 z-50 border-b border-line/80 bg-ground/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            className="group flex shrink-0 items-center focus-visible:outline-none"
+            aria-label={t.brand}
           >
+            <BrandLogo lang={lang} surface="light" />
+          </Link>
+
+          <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
+            {LINKS.map((l) => {
+              const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+              return (
+                <Link
+                  key={l.key}
+                  href={l.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={cn(
+                    'relative whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors',
+                    active ? 'font-semibold text-sea' : 'text-muted hover:bg-card/70 hover:text-ink',
+                  )}
+                >
+                  {t.nav[l.key]}
+                  {active && <span className="absolute inset-x-3.5 -bottom-[13px] h-0.5 rounded-full bg-sea" />}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <button
               type="button"
-              aria-label="Close menu"
-              className="absolute inset-0 bg-dark/40"
+              onClick={toggleLang}
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-line-strong bg-white px-3 text-xs font-semibold text-ink shadow-xs transition-colors hover:border-sea hover:text-sea active:scale-[0.97] sm:px-3.5 sm:text-sm"
+              lang={lang === 'en' ? 'ar' : 'en'}
+              aria-label={lang === 'en' ? 'Switch website language to Arabic' : 'Switch website language to English'}
+            >
+              <Languages className="size-4 text-sea" aria-hidden />
+              <span className={lang === 'en' ? 'font-arabic' : 'font-sans'}>{t.lang}</span>
+            </button>
+
+            <button
+              ref={menuButton}
+              type="button"
+              className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-ink shadow-xs transition-colors hover:border-ink hover:bg-card lg:hidden"
+              aria-label={t.nav.openMenu}
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              onClick={() => setOpen(true)}
+            >
+              <Menu className="size-5" aria-hidden />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Rendered outside <header> so backdrop-blur never traps position:fixed to 64px */}
+      <AnimatePresence>
+        {open && (
+          <div className="fixed inset-0 z-[100] lg:hidden">
+            <motion.button
+              type="button"
+              aria-label={t.nav.closeMenu}
+              className="fixed inset-0 bg-dark/60 backdrop-blur-[2px]"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={() => setOpen(false)}
             />
             <motion.nav
               id="mobile-nav"
-              aria-label="Primary"
+              aria-label="Mobile navigation"
               role="dialog"
               aria-modal="true"
-              className="absolute inset-y-0 end-0 flex w-[min(22rem,88vw)] flex-col bg-ground p-6 shadow-lift"
+              className="fixed inset-y-0 end-0 z-10 flex h-dvh w-[min(22rem,86vw)] flex-col overflow-y-auto bg-white px-5 pb-6 pt-4 shadow-2xl"
               initial={{ x: lang === 'ar' ? '-100%' : '100%' }}
               animate={{ x: 0 }}
               exit={{ x: lang === 'ar' ? '-100%' : '100%' }}
-              transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.35 }}
+              transition={{ type: 'tween', ease: [0.22, 1, 0.36, 1], duration: 0.28 }}
             >
-              <div className="flex items-center justify-between">
-                <span className="font-display text-lg font-semibold">Menu</span>
+              <div className="flex items-center justify-between border-b border-line pb-4">
+                <Link href="/" onClick={() => setOpen(false)} aria-label={t.brand}>
+                  <BrandLogo lang={lang} surface="light" size="sm" />
+                </Link>
                 <button
                   type="button"
                   autoFocus
-                  className="inline-flex size-11 items-center justify-center rounded-full hover:bg-card"
-                  aria-label="Close menu"
+                  className="inline-flex size-10 cursor-pointer items-center justify-center rounded-full border border-line bg-ground text-ink hover:bg-card"
+                  aria-label={t.nav.closeMenu}
                   onClick={() => setOpen(false)}
                 >
                   <X className="size-5" aria-hidden />
                 </button>
               </div>
-              <ul className="mt-8 space-y-1">
-                {links.map((l) => (
-                  <li key={l.key}>
-                    <Link
-                      href={l.href}
-                      onClick={() => setOpen(false)}
-                      aria-current={pathname.startsWith(l.href) ? 'page' : undefined}
-                      className="block rounded-xl px-3 py-3 font-display text-2xl aria-[current=page]:text-sea"
-                    >
-                      {t.nav[l.key]}
-                    </Link>
-                  </li>
-                ))}
+
+              <ul className="mt-5 space-y-1.5">
+                {LINKS.map((l) => {
+                  const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+                  return (
+                    <li key={l.key}>
+                      <Link
+                        href={l.href}
+                        onClick={() => setOpen(false)}
+                        aria-current={active ? 'page' : undefined}
+                        className={cn(
+                          'flex items-center justify-between rounded-xl px-4 py-3.5 text-lg font-bold transition-colors',
+                          lang === 'ar' ? 'font-arabic' : 'font-display',
+                          active ? 'bg-sea text-white' : 'text-ink hover:bg-card',
+                        )}
+                      >
+                        <span>{t.nav[l.key]}</span>
+                        <ArrowRight
+                          className={cn('size-4 rtl:rotate-180', active ? 'text-white/90' : 'text-muted')}
+                          aria-hidden
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
-              <div className="mt-auto flex flex-wrap items-center gap-3 border-t border-line pt-6">
-                {langToggle}
+
+              <div className="mt-auto space-y-3 border-t border-line pt-5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    toggleLang();
+                    setOpen(false);
+                  }}
+                  className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-ink/20 bg-ground px-4 text-sm font-semibold text-ink transition-colors hover:border-sea hover:text-sea"
+                  lang={lang === 'en' ? 'ar' : 'en'}
+                >
+                  <Languages className="size-4 text-sea" aria-hidden />
+                  {t.lang}
+                </button>
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="flex min-h-10 items-center justify-center gap-2 text-xs font-medium text-muted hover:text-sea"
+                >
+                  <Mail className="size-3.5" aria-hidden />
+                  <span dir="ltr">{CONTACT_EMAIL}</span>
+                </a>
               </div>
             </motion.nav>
-          </motion.div>
+          </div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   );
 }

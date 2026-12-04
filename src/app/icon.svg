@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <clipPath id="r">
+    <rect width="64" height="64" rx="14" />
+  </clipPath>
+  <g clip-path="url(#r)">
+    <rect width="64" height="16" y="0" fill="#E70013" />
+    <rect width="64" height="32" y="16" fill="#000000" />
+    <rect width="64" height="16" y="48" fill="#239E46" />
+    <!-- White crescent (opening right) -->
+    <circle cx="30.5" cy="32" r="8.2" fill="#FFFFFF" />
+    <circle cx="33.2" cy="32" r="6.7" fill="#000000" />
+    <!-- 5-pointed star -->
+    <polygon
+      points="42.5,32 39.2,33.1 39.2,36.5 37.2,33.7 33.9,34.8 35.9,32 33.9,29.2 37.2,30.3 39.2,27.5 39.2,30.9"
+      fill="#FFFFFF"
+    />
+  </g>
+</svg>

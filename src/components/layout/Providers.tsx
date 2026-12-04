@@ -2,48 +2,42 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import type { Lang, Mode } from '@/lib/types';
+import type { Lang } from '@/lib/types';
 import { getDict, type Dict } from '@/lib/i18n';
 
 interface SiteContext {
   lang: Lang;
-  mode: Mode;
   t: Dict;
   setLang: (lang: Lang) => void;
-  setMode: (mode: Mode) => void;
 }
 
 const Ctx = createContext<SiteContext | null>(null);
 
-function read<T extends string>(key: string, allowed: readonly T[]): T | null {
+function readLang(): Lang | null {
   try {
-    const v = localStorage.getItem(key);
-    return v && (allowed as readonly string[]).includes(v) ? (v as T) : null;
+    const v = localStorage.getItem('tlg.lang');
+    return v === 'en' || v === 'ar' ? v : null;
   } catch {
     return null;
   }
 }
 
-function write(key: string, value: string) {
+function writeLang(value: Lang) {
   try {
-    localStorage.setItem(key, value);
+    localStorage.setItem('tlg.lang', value);
   } catch {
-    // Storage unavailable (private mode); the preference just won't persist.
+    // Storage unavailable (private mode); preference won't persist across reloads.
   }
 }
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>('en');
-  const [mode, setModeState] = useState<Mode>('visitor');
 
   useEffect(() => {
-    // Restoring saved preferences after hydration keeps server and client markup identical.
-    const savedLang = read('tlg.lang', ['en', 'ar'] as const);
-    const savedMode = read('tlg.mode', ['visitor', 'resident'] as const);
-    /* eslint-disable react-hooks/set-state-in-effect */
-    if (savedLang) setLangState(savedLang);
-    if (savedMode) setModeState(savedMode);
-    /* eslint-enable react-hooks/set-state-in-effect */
+    // Restoring saved language after hydration keeps SSR and initial client markup identical.
+    const saved = readLang();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (saved) setLangState(saved);
   }, []);
 
   useEffect(() => {
@@ -53,15 +47,10 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
-    write('tlg.lang', l);
+    writeLang(l);
   }, []);
 
-  const setMode = useCallback((m: Mode) => {
-    setModeState(m);
-    write('tlg.mode', m);
-  }, []);
-
-  const value = useMemo(() => ({ lang, mode, t: getDict(lang), setLang, setMode }), [lang, mode, setLang, setMode]);
+  const value = useMemo(() => ({ lang, t: getDict(lang), setLang }), [lang, setLang]);
 
   return (
     <Ctx.Provider value={value}>

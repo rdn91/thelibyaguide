@@ -1,6 +1,13 @@
 {
-  "name": "visitlibya",
-  "version": "0.1.0",
+  "name": "thelibyaguide",
+  "version": "1.0.0",
+  "description": "An open-source, bilingual (EN/AR) independent tourist and heritage guide to Libya.",
+  "license": "MIT",
+  "homepage": "https://thelibyaguide.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rdn91/thelibyaguide.git"
+  },
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -10,6 +17,8 @@
   },
   "dependencies": {
     "@types/leaflet": "^1.9.22",
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/speed-insights": "^2.1.1",
     "framer-motion": "^12.43.0",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.52.0",

@@ -70,7 +70,15 @@
       "eatingProtocolEn": "Served piping hot directly into a shallow metal platter with fresh crusty bread. Best eaten immediately while steaming.",
       "eatingProtocolAr": "تسكب ساخنة جداً تتصاعد منها الأبخرة العطرية، وتؤكل بالملعقة أو بالخبز الطازج وهي في قمة حرارتها.",
       "spiciness": 5,
-      "image": null
+      "image": {
+        "src": "/images/cuisine/mbakbka.jpg",
+        "width": 1400,
+        "height": 1485,
+        "author": "Samir",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mebakbaka.jpg"
+      }
     },
     {
       "id": "asida",
@@ -179,7 +187,15 @@
       "eatingProtocolEn": "Squeeze generous lemon juice into the bowl, swirl with a spoon, and sip slowly with hot ftat or baguette bread.",
       "eatingProtocolAr": "يُعصر الليمون بسخاء في الصحن وتؤكل بالملعقة إلى جانب خبز الفطاط أو الخبز الطازج المقرمش.",
       "spiciness": 3,
-      "image": null
+      "image": {
+        "src": "/images/cuisine/sharba-libiya.jpg",
+        "width": 1400,
+        "height": 2489,
+        "author": "NAWARAH ALI FARAJ",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Libyan%27s_hasa_(soup).jpg"
+      }
     },
     {
       "id": "brik",
@@ -211,7 +227,15 @@
       "eatingProtocolEn": "Hold with two hands over your plate, bite the crisp corner first, and savor the warm runny yolk without spilling.",
       "eatingProtocolAr": "يُمسك باليدين وتُقضم الزاوية المقرمشة بحذر لاحتساء صفار البيض السائل قبل أن ينسكب.",
       "spiciness": 2,
-      "image": null
+      "image": {
+        "src": "/images/cuisine/brik.jpg",
+        "width": 1400,
+        "height": 1867,
+        "author": "NAWARAH ALI FARAJ",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bourek_in_Libya.jpg"
+      }
     },
     {
       "id": "ghoriba",
@@ -243,7 +267,16 @@
       "eatingProtocolEn": "Gently pick up with your fingertips (it crumbles easily) and pair with a hot glass of frothy mint tea.",
       "eatingProtocolAr": "تُمسك بأطراف الأصابع برقة لهشاشتها وتُتناول مع رشفات الشاي الليبي بالرغوة واللوز.",
       "spiciness": 1,
-      "image": null
+      "image": {
+        "src": "/images/cuisine/ghoriba.jpg",
+        "width": 1400,
+        "height": 1867,
+        "author": "Fatima zahra Charif Khalifi",
+        "license": "CC BY-SA 4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ghoriyba_aux_amandes.jpg",
+        "caption": "Almond-topped Maghrebi ghoriba served with mint tea"
+      }
     }
   ],
   "tea": {

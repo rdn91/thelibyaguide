@@ -1,21 +1,31 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Allow dev-mode asset loading when previewed over local network / Tailscale IPs
+  allowedDevOrigins: ['192.168.1.52', '100.109.252.127', '127.0.0.1', 'localhost', '*.local'],
   images: {
-    qualities: [75],
+    // All images are local under /public/images — keep the optimiser open to AVIF/WebP only.
+    formats: ['image/avif', 'image/webp'],
+  },
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+        ],
+      },
+    ];
   },
   async redirects() {
-    // Routes from the first prototype, kept alive for any shared links.
     return [
-      { source: '/reality-check', destination: '/is-libya-safe', permanent: true },
-      { source: '/travel-advisory-debunked', destination: '/is-libya-safe', permanent: true },
-      { source: '/culinary', destination: '/taste-culture', permanent: true },
-      { source: '/culture', destination: '/taste-culture', permanent: true },
-      { source: '/history', destination: '/destinations?category=classical', permanent: true },
-      { source: '/local-weekends', destination: '/local', permanent: true },
-      { source: '/trade', destination: '/local#markets', permanent: true },
-      { source: '/press-kit', destination: '/credits', permanent: true },
-      { source: '/logistics/:path+', destination: '/logistics', permanent: true },
+      // Paused resident/local section — send visitors to the tourist destinations guide for now.
+      { source: '/local', destination: '/destinations', permanent: false },
+      { source: '/local-weekends', destination: '/destinations', permanent: false },
+      { source: '/trade', destination: '/destinations', permanent: false },
     ];
   },
 };
